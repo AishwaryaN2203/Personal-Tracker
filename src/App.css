@@ -1,0 +1,498 @@
+/* Chrome & ink tokens — see the dataviz skill's palette.md.
+   Dark values are declared under both the OS media query and an optional
+   [data-theme] toggle, so either wins consistently. */
+:root {
+  color-scheme: light;
+  --surface-1: #fcfcfb;
+  --page-plane: #f9f9f7;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --gridline: #e1e0d9;
+  --baseline: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+    --surface-1: #1a1a19;
+    --page-plane: #0d0d0d;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --gridline: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255, 255, 255, 0.1);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-1: #1a1a19;
+  --page-plane: #0d0d0d;
+  --text-primary: #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted: #898781;
+  --gridline: #2c2c2a;
+  --baseline: #383835;
+  --border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-plane);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.app-header h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.app-subtitle {
+  margin: 0 0 28px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Shared card shell */
+.progress-card,
+.calendar-card,
+.activity-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.progress-card h2,
+.calendar-card h2 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+/* Progress bar */
+.progress-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.progress-header h2 {
+  margin: 0;
+}
+
+.progress-total {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.progress-pct {
+  color: var(--text-muted);
+}
+
+.progress-track {
+  display: flex;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--gridline);
+  overflow: hidden;
+}
+
+.progress-segment {
+  height: 100%;
+  outline: none;
+  cursor: pointer;
+}
+
+.progress-segment:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--surface-1);
+}
+
+.progress-legend,
+.calendar-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.progress-legend li,
+.calendar-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-value {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dashboard cards grid */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.activity-card {
+  border-top: 3px solid var(--card-accent, var(--gridline));
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.activity-card-icon {
+  font-size: 20px;
+}
+
+.activity-card-header h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.activity-card-source {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.activity-card-today {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--gridline);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.activity-card-error {
+  color: var(--text-secondary);
+  font-size: 12px;
+  background: var(--gridline);
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.activity-card-loading,
+.activity-card-empty {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.activity-card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+}
+
+.activity-card-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--gridline);
+  font-size: 13px;
+}
+
+.activity-card-list li:last-child {
+  border-bottom: none;
+}
+
+.activity-entry-label {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-entry-value {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.activity-card-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.activity-card-form input {
+  border: 1px solid var(--border);
+  background: var(--page-plane);
+  color: var(--text-primary);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.activity-card-form input[type='text'] {
+  flex: 1;
+  min-width: 90px;
+}
+
+.activity-card-form input[type='number'] {
+  width: 64px;
+}
+
+.activity-card-form button {
+  border: none;
+  background: var(--card-accent, var(--text-primary));
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Activity heatmap */
+.heatmap-scroll {
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.heatmap-months {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 4px 17px; /* 17px = weekday-label gutter (14px) + heatmap-body gap (3px) */
+}
+
+.heatmap-month-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.heatmap-body {
+  display: flex;
+  gap: 3px;
+}
+
+.heatmap-weekday-labels {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  gap: 3px;
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.heatmap-weekday-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 13px);
+  gap: 3px;
+}
+
+.heatmap-cell {
+  all: unset;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1px solid var(--gridline);
+  cursor: pointer;
+}
+
+.heatmap-cell:focus-visible {
+  box-shadow: 0 0 0 2px var(--text-primary);
+}
+
+.heatmap-cell-future {
+  border: none;
+  pointer-events: none;
+}
+
+.heatmap-cell-today {
+  box-shadow: 0 0 0 2px var(--text-primary);
+}
+
+.heatmap-scale {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.heatmap-scale-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--gridline);
+}
+
+.calendar-detail {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gridline);
+}
+
+.calendar-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.calendar-detail-header h3 {
+  margin: 0;
+  font-size: 14px;
+  flex: 1;
+}
+
+.calendar-detail-total {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-detail-close {
+  all: unset;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.calendar-detail-close:hover,
+.calendar-detail-close:focus-visible {
+  color: var(--text-primary);
+  background: var(--gridline);
+}
+
+.calendar-detail-empty {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 6px 0 0;
+}
+
+.calendar-detail-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.calendar-detail-entry-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.calendar-detail-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.calendar-detail-icon {
+  flex-shrink: 0;
+}
+
+.calendar-detail-entry-main .activity-entry-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.calendar-legend {
+  margin-top: 14px;
+}
+
+.legend-chip {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+
+.legend-chip:hover,
+.legend-chip:focus-visible {
+  background: var(--gridline);
+}
+
+.legend-chip-selected {
+  background: var(--gridline);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.legend-chip-dimmed {
+  opacity: 0.45;
+}
+
+/* Tooltip */
+.viz-tooltip {
+  position: fixed;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  z-index: 50;
+  max-width: 220px;
+}
+
+.viz-tooltip-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.viz-tooltip-line {
+  color: var(--text-secondary);
+}

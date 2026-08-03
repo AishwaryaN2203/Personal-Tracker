@@ -1,0 +1,79 @@
+{
+  "goals": {
+    "dailyMinutes": 300
+  },
+  "sources": [
+    {
+      "id": "strava",
+      "name": "Strava",
+      "category": "Exercise",
+      "color": "#2a78d6",
+      "colorDark": "#3987e5",
+      "icon": "🏃",
+      "type": "rest",
+      "enabled": true,
+      "normalizer": "strava",
+      "unit": "minutes",
+      "minutesPerUnit": 1,
+      "request": {
+        "url": "/api/strava/activities",
+        "method": "GET",
+        "params": { "per_page": 30 }
+      }
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "category": "Code",
+      "color": "#eb6834",
+      "colorDark": "#d95926",
+      "icon": "💻",
+      "type": "rest",
+      "enabled": true,
+      "normalizer": "github",
+      "unit": "commits",
+      "minutesPerUnit": 15,
+      "request": {
+        "url": "https://api.github.com/users/{{VITE_GITHUB_USERNAME}}/events/public",
+        "method": "GET",
+        "authHeader": "Authorization",
+        "authPrefix": "token",
+        "tokenEnv": "VITE_GITHUB_TOKEN",
+        "usernameEnv": "VITE_GITHUB_USERNAME"
+      }
+    },
+    {
+      "id": "substack",
+      "name": "Substack",
+      "category": "Writing",
+      "color": "#1baf7a",
+      "colorDark": "#199e70",
+      "icon": "✍️",
+      "type": "rss",
+      "enabled": true,
+      "normalizer": "substack",
+      "unit": "posts",
+      "minutesPerUnit": 60,
+      "request": {
+        "feedUrlEnv": "VITE_SUBSTACK_FEED_URL"
+      }
+    },
+    {
+      "id": "fable",
+      "name": "Fable",
+      "category": "Reading",
+      "color": "#eda100",
+      "colorDark": "#c98500",
+      "icon": "📚",
+      "type": "manual",
+      "enabled": true,
+      "normalizer": "manual",
+      "unit": "minutes",
+      "minutesPerUnit": 1,
+      "request": {
+        "storageKey": "fable_entries",
+        "airtableTable": "Fable"
+      }
+    }
+  ]
+}
