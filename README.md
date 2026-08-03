@@ -5,8 +5,6 @@ writing, reading — with a daily-goal progress bar and a rolling activity heatm
 (GitHub-contributions style — weeks as columns, days as rows, ~5 months at a glance,
 click a day to see what was logged).
 
-Sources are config-driven: adding one is a JSON edit, not a code change.
-
 ## Structure
 
 ```
