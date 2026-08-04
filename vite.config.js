@@ -1,46 +1,20 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { getStravaAccessToken } from './server/lib/strava-token.js'
 
 // Runs inside the Vite dev server (Node, not the browser), so it's the one
 // place allowed to hold the Strava client_secret. It refreshes the access
 // token as needed and exposes /api/strava/activities on the same origin as
 // the app — no separate process, no CORS, no secret ever reaches client JS.
+// (Deployed builds use api/strava/activities.js instead — this plugin only
+// runs under `vite dev`, see README "Deploying to Vercel".)
 function stravaProxyPlugin(env) {
-  let tokenCache = null // { accessToken, expiresAt (unix seconds) }
-
-  async function getAccessToken() {
-    if (tokenCache && tokenCache.expiresAt > Date.now() / 1000 + 60) {
-      return tokenCache.accessToken
-    }
-
-    const { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN } = env
-    if (!STRAVA_CLIENT_ID || !STRAVA_CLIENT_SECRET || !STRAVA_REFRESH_TOKEN) {
-      throw new Error('Missing STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / STRAVA_REFRESH_TOKEN in .env')
-    }
-
-    const res = await fetch('https://www.strava.com/oauth/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        client_id: STRAVA_CLIENT_ID,
-        client_secret: STRAVA_CLIENT_SECRET,
-        grant_type: 'refresh_token',
-        refresh_token: STRAVA_REFRESH_TOKEN,
-      }),
-    })
-    if (!res.ok) throw new Error(`Strava token refresh failed: ${res.status} ${await res.text()}`)
-
-    const data = await res.json()
-    tokenCache = { accessToken: data.access_token, expiresAt: data.expires_at }
-    return tokenCache.accessToken
-  }
-
   return {
     name: 'strava-proxy',
     configureServer(server) {
       server.middlewares.use('/api/strava/activities', async (req, res) => {
         try {
-          const accessToken = await getAccessToken()
+          const accessToken = await getStravaAccessToken(env)
           const perPage = new URL(req.url, 'http://localhost').searchParams.get('per_page') || 30
           const upstream = await fetch(
             `https://www.strava.com/api/v3/athlete/activities?per_page=${encodeURIComponent(perPage)}`,

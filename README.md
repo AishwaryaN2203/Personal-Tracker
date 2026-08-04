@@ -22,8 +22,14 @@ src/
 │   └── ProgressBar.jsx       # stacked daily-goal bar
 ├── App.jsx / main.jsx / App.css
 server/
+├── lib/strava-token.js       # shared Strava token-refresh logic (used by both runtimes below)
 └── exchange-code.js          # one-time CLI helper to get your first Strava refresh_token
-vite.config.js                # also defines the Strava proxy as dev-server middleware
+api/                           # Vercel Serverless Functions — deployed-build versions of the
+│                               # same three proxy routes vite.config.js defines for local dev
+├── strava/activities.js
+├── airtable/[table].js
+└── rss-proxy.js
+vite.config.js                # local-dev versions of those proxy routes (Vite dev-server middleware)
 ```
 
 ## Run it
@@ -132,6 +138,38 @@ One-time setup:
 To opt a different manual source into Airtable, add `airtableTable` to its
 `request` block in `sources.config.json`; without that field it keeps using
 `localStorage` as before.
+
+## Deploying to Vercel
+
+Vite's dev-server plugins in `vite.config.js` (the Strava/Airtable/RSS proxies)
+only run under `vite dev` — `vite build` produces plain static files with no
+backend at all. So the deployed app uses **Vercel Serverless Functions**
+under `api/` instead, at the exact same routes the frontend already calls
+(`/api/strava/activities`, `/api/airtable/:table`, `/api/rss-proxy`) — nothing
+in `src/` needs to change to support deployment, only where those routes are
+implemented.
+
+1. Push this repo to GitHub (if it isn't already).
+2. At [vercel.com](https://vercel.com), **Add New Project** → import the repo.
+   Vercel auto-detects it as a Vite project — default build command
+   (`vite build` via `npm run build`) and output directory (`dist`) are
+   already correct, and it picks up everything under `api/` as functions
+   automatically. No `vercel.json` needed.
+3. Before the first real deploy, go to **Project Settings → Environment
+   Variables** and add every value from your local `.env` — both the
+   `VITE_`-prefixed ones (needed at *build* time, to inline into the client
+   bundle) and the server-only ones (`STRAVA_*`, `AIRTABLE_*`, needed at
+   *runtime* by the functions in `api/`). Same rule as local dev: only
+   `VITE_`-prefixed values ever reach the browser.
+4. Deploy (or redeploy, if you deployed before adding the env vars — a build
+   without them just inlines empty strings for the `VITE_*` ones).
+
+One real difference from local dev: Vercel functions don't reliably stay warm
+between requests, so `server/lib/strava-token.js`'s in-memory token cache may
+not persist across invocations the way it does in one long-running local
+`npm run dev` process — expect an extra Strava token refresh on some requests.
+Not a problem at personal-dashboard traffic levels; not worth solving with an
+external cache store for this scale.
 
 ## Adding a 5th source (e.g. Goodreads)
 
